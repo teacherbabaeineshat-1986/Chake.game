@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بازی آموزشی سفر هیجان‌انگیز چکه</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- افکت باران تزئینی پس‌زمینه کل بازی -->
+  <div id="rain-container"></div>
+
+  <!-- کنترل سراسری قطع و وصل صدا -->
+  <button id="music-toggle" class="sound-control-btn" aria-label="قطع/پخش صدا">🔊</button>
+
+  <!-- عناصر پخش صدا (تخت و بدون مسیرهای تو در تو) -->
+  <audio id="bg-music" src="bg.mp3" loop></audio>
+  <audio id="sound-click" src="click.mp3"></audio>
+  <audio id="sound-score" src="score.mp3"></audio>
+  <audio id="sound-gameover" src="gameover.mp3"></audio>
+
+  <!-- صفحه بارگذاری اولیه (Loader Screen) -->
+  <section id="loader" class="screen active">
+    <div class="loader-card">
+      <img src="chake.png" alt="چکه" class="loader-logo animate-bounce" />
+      <h1 class="loader-title">سفر هیجان‌انگیز چکه</h1>
+      <p class="loader-subtitle">بازی آموزشی تعاملی چرخه آب (جشنواره ملی تولید محتوای الکترونیکی)</p>
+      <div class="loader-progress-bar">
+        <div id="loader-progress-fill"></div>
+      </div>
+      <button class="btn btn-primary btn-large" onclick="startApp()">ورود به برنامه</button>
+    </div>
+  </section>
+
+  <!-- صفحه منوی اصلی (Home Screen) -->
+  <section id="home-screen" class="screen">
+    <div class="panel home-panel">
+      <img src="iran-flag.png" alt="پرچم جمهوری اسلامی ایران" class="decor-top animate-pulse" />
+      <h2 class="panel-title">منوی اصلی بازی</h2>
+      <p class="panel-subtitle">یک بخش را جهت شروع انتخاب کنید:</p>
+      
+      <div class="menu-grid">
+        <button class="menu-btn" onclick="showScreen('game-screen'); startGame()">
+          <span class="btn-icon">🎮</span> شروع بازی تعاملی
+        </button>
+        <button class="menu-btn" onclick="showScreen('edu-screen')">
+          <span class="btn-icon">📖</span> آموزش چرخه آب
+        </button>
+        <button class="menu-btn" onclick="showScreen('intro-screen')">
+          <span class="btn-icon">🎥</span> معرفی بازی (ویدیو)
+        </button>
+        <button class="menu-btn" onclick="showScreen('teacher-screen')">
+          <span class="btn-icon">👨‍🏫</span> راهنمای معلم و والدین
+        </button>
+        <button class="menu-btn" onclick="showScreen('honors-screen')">
+          <span class="btn-icon">🏆</span> شناسنامه اثر و افتخارات
+        </button>
+      </div>
+      
+      <img src="chake.png" alt="چکه" class="decor-bottom" />
+    </div>
+  </section>
+
+  <!-- صفحه ویدیو معرفی بازی (Intro Screen) -->
+  <section id="intro-screen" class="screen">
+    <div class="panel">
+      <h2 class="panel-title">معرفی بازی سفر چکه</h2>
+      <p class="panel-subtitle">توضیحات اولیه و خوش‌آمدگویی کاراکتر چکه</p>
+      
+      <div class="media-container">
+        <video id="intro-video" class="video-box" controls playsinline>
+          <source src="PixVerse_V5_Lip_Sync_720P_.mp4" type="video/mp4" />
+          مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+        </video>
+      </div>
+      
+      <button class="btn btn-secondary back-btn" onclick="showScreen('home-screen')">بازگشت به منوی اصلی</button>
+    </div>
+  </section>
+
+  <!-- صفحه اسلاید و فیلم آموزشی چرخه آب (Education Screen) -->
+  <section id="edu-screen" class="screen">
+    <div class="panel">
+      <h2 class="panel-title">آموزش چرخه آب</h2>
+      <p class="panel-subtitle">انیمیشن و اسلایدهای گام‌به‌گام مراحل چرخه آب در طبیعت</p>
+      
+      <div class="media-container">
+        <video id="edu-video" class="video-box" controls playsinline>
+          <source src="Blue and Green Illustrated Water Cycle Presentation.mp4" type="video/mp4" />
+          مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+        </video>
+      </div>
+
+      <div class="slide-card">
+        <div class="slide-image-wrapper">
+          <img id="current-slide-img" src="vapor.png" alt="تصویر اسلاید آموزشی" />
+        </div>
+        <p id="slide-caption" class="slide-text">بارگذاری آموزش...</p>
+        
+        <div class="slide-controls">
+          <button class="btn btn-small" onclick="changeSlide(-1)">◀ مرحله قبل</button>
+          <div id="slide-dots" class="dots"></div>
+          <button class="btn btn-small" onclick="changeSlide(1)">مرحله بعد ▶</button>
+        </div>
+      </div>
+      
+      <button class="btn btn-secondary back-btn" onclick="showScreen('home-screen')">بازگشت به منوی اصلی</button>
+    </div>
+  </section>
+
+  <!-- صفحه اصلی بازی تعاملی سقوط قطرات (Game Screen) -->
+  <section id="game-screen" class="screen">
+    <div class="game-wrapper">
+      <!-- بخش هدایت بازی و نوار اطلاعات عمومی -->
+      <div class="hud">
+        <div class="hud-item">امتیاز کسب شده: <span id="score-val" class="hud-num">0</span></div>
+        <div class="hud-item">مرحله چرخه: <span id="level-val" class="hud-num">1</span></div>
+        <div class="hud-item">فرصت‌های باقی‌مانده (جان): <span id="lives-val" class="hud-num">3</span></div>
+      </div>
+
+      <!-- نوار پیشرفت فازهای بازی بر اساس مراحل چرخه -->
+      <div class="progress-container">
+        <div class="progress-bar-label">میزان پیشرفت چرخه آب:</div>
+        <div class="progress-wrap">
+          <div id="progress-fill"></div>
+        </div>
+        <div id="progress-text">۰٪ کامل شده</div>
+      </div>
+
+      <!-- بوم شبیه‌سازی بازی -->
+      <div id="game-canvas" class="level-1">
+        <!-- سبد جمع‌آوری قطره‌ها که توسط بازیکن حرکت می‌کند -->
+        <div id="basket">🧺</div>
+        
+        <!-- دکمه‌های کنترل حرکتی کمکی برای صفحات لمسی و موس -->
+        <div class="canvas-controls">
+          <button class="ctrl-btn left-ctrl" onmousedown="moveBasketBy(-30)" ontouchstart="moveBasketBy(-30)">◀</button>
+          <button class="ctrl-btn right-ctrl" onmousedown="moveBasketBy(30)" ontouchstart="moveBasketBy(30)">▶</button>
+        </div>
+      </div>
+
+      <!-- دکمه‌های کنترلی انتهای صفحه بازی -->
+      <div class="game-actions">
+        <button class="btn btn-secondary" onclick="startGame()">شروع مجدد بازی</button>
+        <button class="btn btn-secondary" onclick="showScreen('home-screen'); endGame()">خروج به منو</button>
+        <button class="btn btn-danger" onclick="endGame()">پایان بازی فعلی</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- صفحه راهنمای معلم و والدین (Teacher Screen) -->
+  <section id="teacher-screen" class="screen">
+    <div class="panel">
+      <h2 class="panel-title">راهنمای آموزشی معلم و اولیاء</h2>
+      <p class="panel-subtitle">رویکردهای تربیتی و شیوه‌های ادغام این بازی در کلاس درس ابتدایی</p>
+      
+      <div class="guide-content text-right">
+        <p><strong>مخاطبان هدف:</strong> دانش‌آموزان دوره اول و دوم ابتدایی (پایه‌های دوم تا چهارم دبستان)</p>
+        <p>این نرم‌افزار آموزشی با اهداف زیر طراحی شده است:</p>
+        <ul class="guide-list">
+          <li>آموزش بصری فازهای تبخیر، میعان، بارش و نفوذ در خاک.</li>
+          <li>تقویت هماهنگی بین چشم و دست از طریق مکانیسم سبد متحرک بازی.</li>
+          <li>ارزیابی مستمر یادگیری از طریق آزمون‌های چندگزینه‌ای بین مراحل بازی.</li>
+        </ul>
+        <p><strong>توصیه به معلم:</strong> قبل از شروع رقابت، اجازه دهید دانش‌آموزان بخش اسلایدها و ویدیوهای تعاملی را به صورت فردی یا گروهی مشاهده کنند.</p>
+      </div>
+      
+      <button class="btn btn-secondary back-btn" onclick="showScreen('home-screen')">بازگشت به منوی اصلی</button>
+    </div>
+  </section>
+
+  <!-- صفحه افتخارات و شناسنامه اثر (Honors Screen) -->
+  <section id="honors-screen" class="screen">
+    <div class="panel">
+      <h2 class="panel-title">شناسنامه اثر و تقدیرنامه‌ها</h2>
+      <p class="panel-subtitle">طراح و توسعه‌دهنده محتوای دیجیتال آموزشی</p>
+      
+      <div class="honors-grid">
+        <div class="honors-card">
+          <h3>پدیدآورنده اثر</h3>
+          <p><strong>سرکار خانم شیما بابایی نشاط</strong></p>
+          <p>آموزگار ابتدایی شهرستان بجنورد، استان خراسان شمالی</p>
+          <p>ایمیل ارتباطی: shima.babaeineshat1986@gmail.com</p>
+        </div>
+        
+        <div class="images-flex">
+          <div class="img-box">
+            <p>لوح سپاس و افتخارات جشنواره</p>
+            <img src="memorial-minab.png" alt="لوح تقدیر و تندیس جشنواره" class="honors-img" />
+          </div>
+          <div class="img-box">
+            <p>محدوده تحت پوشش جغرافیایی طرح</p>
+            <img src="iran-map.jpg" alt="نقشه جغرافیایی ایران" class="honors-img" />
+          </div>
+        </div>
+      </div>
+      
+      <button class="btn btn-secondary back-btn" onclick="showScreen('home-screen')">بازگشت به منوی اصلی</button>
+    </div>
+  </section>
+
+  <!-- مودال نتایج بازی (Result Modal) -->
+  <div id="modal-result" class="modal hidden">
+    <div class="modal-card">
+      <h3 id="modal-title" class="modal-header">پیام سیستم</h3>
+      <p id="modal-desc" class="modal-body">متن پیام خروجی بازی در این بخش قرار می‌گیرد.</p>
+      <button class="btn btn-primary btn-large" onclick="closeModal()">متوجه شدم</button>
+    </div>
+  </div>
+
+  <!-- مودال آزمون‌های حین چرخه آب (Quiz Modal) -->
+  <div id="quiz-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="quiz-badge">سنجش یادگیری چرخه آب</div>
+      <h3 id="quiz-title" class="quiz-header-title">مرحله فرعی</h3>
+      <p id="quiz-question" class="quiz-question-text">سوال مربوط به این مرحله در اینجا نمایش داده می‌شود؟</p>
+      <div id="quiz-options" class="quiz-options-container"></div>
+      <p id="quiz-feedback" class="quiz-feedback-msg"></p>
+      <button id="quiz-skip-btn" class="btn btn-secondary" onclick="skipQuiz()">رد کردن سوال ⏭</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
